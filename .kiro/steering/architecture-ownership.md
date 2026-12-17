@@ -7,7 +7,7 @@ inclusion: always
 ## Ownership
 | Member | Owns | Must not edit |
 |---|---|---|
-| 1 Mirdhula | `core/`, `.kiro/`, `app.py`, integration, final merge | files owned by others (except merge fixes) |
+| 1 Mirdhula | `core/`, `.kiro/`, `app.py`, `requirements*.txt`, `.gitignore`, `pytest.ini`, integration, final merge | files owned by others (except merge fixes) |
 | 2 | `ingest/`, `data/` | `core/` |
 | 3 | `ui/` | `core/`, `features/` |
 | 4 | `features/` | `core/`, `ui/` |
@@ -21,11 +21,16 @@ If a change is needed in another member's module, ask the owner or open a reques
 3. `core/engine.py` orchestrates `retrieval`, `llm`, `verifier`, `classifier`.
 4. `ingest/` writes the index that `core/retrieval.py` reads. They share only `core/config.py`, `core/types.py` and the Chroma schema in design.md section 5.
 5. `tests/` call `core.answer` and public helpers only.
+6. One permitted upward dependency: `core/engine.py` lazily imports `features.emergency` inside a guarded `try/except`, so automatic emergency detection works inside `answer()`. `core` never imports `ui/`.
+
+## Tests by owner
+Each member tests their own module in `<module>/tests/`. Member 5 owns root `tests/` and `docs/`. Member 1 does not write into `docs/`; findings for docs go to Member 5.
 
 ## Interface rules
-- The Result shape and `answer(question, team, *, emergency=False)` are fixed. Changing them needs Member 1's approval and an update to design.md first.
+- The Result shape and `answer(question: str, team: Team, *, emergency: bool = False) -> Result` are fixed. The emergency rule is `emergency_active = emergency or is_emergency(question)`. Changing them needs Member 1's approval and an update to design.md first.
 - The UI is read-only on a Result. It never alters verdict, answer or quotes.
-- Citation verification happens in one place: `core/verifier.py`. Other modules call it and never re-implement it.
+- Citation verification happens in one place: `core/verifier.py`, exposed as `core.verify_quote`. Other modules receive it by injection and never re-implement it.
+- The authoritative repository is the nested Git repository `Polaris_frost/Polaris_frost/`. All work happens there.
 - Features must fail soft. An exception in emergency or QR code must not break the verdict.
 
 ## Reference

@@ -1,0 +1,6 @@
+streamlit
+pymupdf
+chromadb
+ollama
+qrcode[pil]
+pillow
