@@ -1,103 +1,164 @@
-/* The Polar Librarian - UI Theme */
+/* THE POLAR LIBRARIAN - NEON CYBER THEME */
 
-.stApp {
-    background-color: #EAF4F8;
-    color: #142B45;
+:root {
+    --black: #090B0A;
+    --surface: #121512;
+    --green: #A3FF12;
+    --pink: #FF2E93;
+    --white: #F5F5F5;
+    --muted: #A0AAA0;
 }
 
-/* Main application header */
+/* Main background */
+.stApp {
+    background:
+        radial-gradient(circle at 10% 0%, #172414 0%, transparent 35%),
+        radial-gradient(circle at 90% 100%, #29101F 0%, transparent 30%),
+        #090B0A;
+    color: var(--white);
+}
+
+.block-container {
+    max-width: 1100px;
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+}
+
+/* Header */
 .app-header {
-    background: linear-gradient(135deg, #142B45, #234B70);
-    color: #FFFFFF;
-    padding: 28px;
-    border-radius: 12px;
+    background: linear-gradient(120deg, #101710, #171019);
+    border: 1px solid #A3FF12;
+    border-bottom: 4px solid #FF2E93;
+    border-radius: 16px;
+    padding: 40px 25px;
     text-align: center;
-    border-bottom: 5px solid #F28C28;
-    margin-bottom: 25px;
+    box-shadow: 0 0 18px rgba(163, 255, 18, 0.12),
+        0 0 25px rgba(255, 46, 147, 0.10);
+    margin-bottom: 30px;
 }
 
 .app-header h1 {
-    color: #FFFFFF;
-    font-size: 30px;
-    letter-spacing: 2px;
+    color: #A3FF12 !important;
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px rgba(163, 255, 18, 0.45);
 }
 
 .app-header p {
-    color: #DCEAF2;
-    font-size: 15px;
+    color: #FF2E93 !important;
+    letter-spacing: 1.5px;
+}
+
+/* Headings */
+h1,
+h2,
+h3 {
+    color: #A3FF12 !important;
+    font-weight: 800;
+}
+
+/* Normal text */
+p,
+label,
+.stMarkdown {
+    color: #F5F5F5;
+}
+
+/* Captions */
+.stCaption {
+    color: #A0AAA0 !important;
+}
+
+/* Input labels */
+.stTextInput label,
+.stTextArea label {
+    color: #A3FF12 !important;
+    font-weight: 700 !important;
 }
 
 /* Input fields */
-.stTextArea textarea,
-.stTextInput input {
-    background-color: #FFFFFF;
-    color: #142B45;
-    border: 1px solid #A9C3D3;
-    border-radius: 8px;
+.stTextInput input,
+.stTextArea textarea {
+    background-color: #151A15 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #536B40 !important;
+    border-radius: 10px !important;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    border: 1px solid #FF2E93 !important;
+    box-shadow: 0 0 0 2px rgba(255, 46, 147, 0.18) !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #899389 !important;
 }
 
 /* Buttons */
 .stButton>button {
-    background-color: #142B45;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 22px;
+    background: #A3FF12 !important;
+    color: #090B0A !important;
+    border: 1px solid #A3FF12 !important;
+    border-radius: 9px !important;
+    padding: 12px 24px !important;
+    font-weight: 850 !important;
+    min-height: 46px;
+    box-shadow: 0 0 12px rgba(163, 255, 18, 0.20);
+    transition: 0.2s ease;
 }
 
 .stButton>button:hover {
-    background-color: #234B70;
-    color: #FFFFFF;
-    border: 1px solid #F28C28;
+    background: #FF2E93 !important;
+    color: #FFFFFF !important;
+    border-color: #FF2E93 !important;
+    box-shadow: 0 0 16px rgba(255, 46, 147, 0.45);
+    transform: translateY(-2px);
 }
 
-/* Section headings */
-h1,
-h2,
-h3 {
-    color: #142B45;
+.stButton>button p {
+    color: inherit !important;
+}
+
+/* Dividers */
+hr {
+    border-color: #384438 !important;
+}
+
+/* Alerts */
+.stAlert {
+    background: #171D17;
+    border-radius: 10px;
 }
 
 /* Verdict card */
 .verdict-card {
-    background-color: #FFFFFF;
-    border: 2px solid #A9C3D3;
-    border-left: 7px solid #F28C28;
-    border-radius: 10px;
+    background: #121512;
+    border: 1px solid #A3FF12;
+    border-left: 5px solid #FF2E93;
+    border-radius: 12px;
     padding: 22px;
-    margin-top: 20px;
-    box-shadow: 0 3px 10px rgba(20, 43, 69, 0.08);
+    box-shadow: 0 0 14px rgba(163, 255, 18, 0.10);
 }
 
-/* Emergency section */
-.emergency-card {
-    background-color: #FFF1E8;
-    border-left: 6px solid #E65C25;
-    padding: 18px;
-    border-radius: 8px;
+/* Images */
+.stImage img {
+    border-radius: 12px;
 }
 
-/* Improve input text visibility */
-.stTextArea textarea,
-.stTextInput input {
-    color: #142B45 !important;
-    background-color: #FFFFFF !important;
-}
+/* Responsive */
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1rem;
+    }
 
-.stTextArea textarea::placeholder,
-.stTextInput input::placeholder {
-    color: #718096 !important;
-    opacity: 1;
-}
+    .app-header {
+        padding: 28px 15px;
+    }
 
-/* Improve button visibility */
-.stButton>button {
-    background-color: #142B45 !important;
-    color: #FFFFFF !important;
-    font-weight: 600;
-    min-height: 45px;
-}
-
-.stButton>button p {
-    color: #FFFFFF !important;
+    .app-header h1 {
+        letter-spacing: 1px;
+    }
 }

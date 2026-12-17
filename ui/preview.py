@@ -33,8 +33,23 @@ st.markdown(
 # Application header
 render_header()
 
-st.caption("UI PREVIEW MODE — Sample data only")
-
+st.markdown(
+    """
+    <div style="
+        background: #151A15;
+        border: 1px solid #A3FF12;
+        border-left: 4px solid #FF2E93;
+        padding: 12px 18px;
+        border-radius: 8px;
+        color: #A3FF12;
+        font-weight: bold;
+        letter-spacing: 1px;
+    ">
+        ◈ DEMO MODE &nbsp; | &nbsp; SAMPLE DATA ONLY
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 st.divider()
 
 # Question controls
@@ -46,14 +61,24 @@ if st.button("Preview Sample Verdict"):
         # Clearly labelled demonstration data.
         # This is NOT a real legal decision.
         sample_result = {
-            "verdict": "Needs permit",
+            "verdict": "Allowed",
             "answer": (
                 "DEMO ONLY: This sample answer shows "
                 "how a field decision will appear. "
                 "Actual answers will come from the core system."
             ),
-            "citations": [],
-            "emergency_steps": []
+            "citations": [ {
+        "doc": "DEMO - Polar Field Guidelines",
+        "country": "Antarctica",
+        "type": "Guideline",
+        "date": "2026",
+        "page": "Demo page",
+        "section": "Sample section",
+        "quote": "This is demonstration text only."
+    }],
+            "emergency_steps": ["Move away from the danger zone.",
+    "Inform the field team leader immediately.",
+    "Contact emergency services if required."]
         }
 
         render_verdict_card(sample_result)
