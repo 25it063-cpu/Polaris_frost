@@ -1,0 +1,103 @@
+/* The Polar Librarian - UI Theme */
+
+.stApp {
+    background-color: #EAF4F8;
+    color: #142B45;
+}
+
+/* Main application header */
+.app-header {
+    background: linear-gradient(135deg, #142B45, #234B70);
+    color: #FFFFFF;
+    padding: 28px;
+    border-radius: 12px;
+    text-align: center;
+    border-bottom: 5px solid #F28C28;
+    margin-bottom: 25px;
+}
+
+.app-header h1 {
+    color: #FFFFFF;
+    font-size: 30px;
+    letter-spacing: 2px;
+}
+
+.app-header p {
+    color: #DCEAF2;
+    font-size: 15px;
+}
+
+/* Input fields */
+.stTextArea textarea,
+.stTextInput input {
+    background-color: #FFFFFF;
+    color: #142B45;
+    border: 1px solid #A9C3D3;
+    border-radius: 8px;
+}
+
+/* Buttons */
+.stButton>button {
+    background-color: #142B45;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.stButton>button:hover {
+    background-color: #234B70;
+    color: #FFFFFF;
+    border: 1px solid #F28C28;
+}
+
+/* Section headings */
+h1,
+h2,
+h3 {
+    color: #142B45;
+}
+
+/* Verdict card */
+.verdict-card {
+    background-color: #FFFFFF;
+    border: 2px solid #A9C3D3;
+    border-left: 7px solid #F28C28;
+    border-radius: 10px;
+    padding: 22px;
+    margin-top: 20px;
+    box-shadow: 0 3px 10px rgba(20, 43, 69, 0.08);
+}
+
+/* Emergency section */
+.emergency-card {
+    background-color: #FFF1E8;
+    border-left: 6px solid #E65C25;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+/* Improve input text visibility */
+.stTextArea textarea,
+.stTextInput input {
+    color: #142B45 !important;
+    background-color: #FFFFFF !important;
+}
+
+.stTextArea textarea::placeholder,
+.stTextInput input::placeholder {
+    color: #718096 !important;
+    opacity: 1;
+}
+
+/* Improve button visibility */
+.stButton>button {
+    background-color: #142B45 !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+    min-height: 45px;
+}
+
+.stButton>button p {
+    color: #FFFFFF !important;
+}
