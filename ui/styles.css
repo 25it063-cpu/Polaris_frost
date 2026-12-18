@@ -1,103 +1,770 @@
-/* The Polar Librarian - UI Theme */
+/* =========================================================
+   THE POLAR LIBRARIAN — POLARIS FROST
+   Arctic Night • Frosted Glass • Neon Pink • Ice Blue
+   ========================================================= */
 
-.stApp {
-    background-color: #EAF4F8;
-    color: #142B45;
+/* 1. LOCAL FONTS */
+
+@font-face {
+    font-family: "Inter";
+    src: url("../assets/fonts/Inter.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
 }
 
-/* Main application header */
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../assets/fonts/SpaceGrotesk.ttf") format("truetype");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 2. DESIGN VARIABLES */
+
+:root {
+    --bg: #05060A;
+    --bg-secondary: #0B0D14;
+    --surface: rgba(16, 21, 33, 0.82);
+    --surface-light: rgba(24, 32, 47, 0.78);
+
+    --pink: #FF2E9A;
+    --pink-glow: #FF5CB8;
+    --cyan: #9FD8FF;
+    --ice: #D9F1FF;
+    --white: #E8F4FF;
+
+    --allowed: #79E6CB;
+    --permit: #FFC66D;
+    --denied: #FF5B68;
+    --neutral: #A8B7C8;
+
+    --border: rgba(159, 216, 255, 0.16);
+    --pink-border: rgba(255, 46, 154, 0.42);
+
+    --shadow-pink: 0 0 25px rgba(255, 46, 154, 0.18);
+    --shadow-blue: 0 0 25px rgba(159, 216, 255, 0.12);
+
+    --radius: 18px;
+}
+
+/* 3. GLOBAL RESET */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body,
+.stApp {
+    background:
+        radial-gradient(circle at 15% 10%,
+            rgba(33, 76, 112, 0.19),
+            transparent 35%),
+        radial-gradient(circle at 85% 20%,
+            rgba(255, 46, 154, 0.08),
+            transparent 30%),
+        linear-gradient(145deg,
+            #05060A 0%,
+            #090D17 48%,
+            #05060A 100%);
+
+    color: var(--white);
+    font-family: "Inter", sans-serif;
+}
+
+.stApp {
+    min-height: 100vh;
+}
+
+/* 4. MAIN CONTENT */
+
+.main .block-container {
+    max-width: 1450px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+p,
+label,
+li,
+span,
+div {
+    font-family: "Inter", sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: "Space Grotesk", sans-serif !important;
+    color: var(--white);
+    letter-spacing: -0.5px;
+}
+
+/* 5. HEADINGS */
+
+h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700;
+}
+
+h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 650;
+}
+
+h3 {
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+a {
+    color: var(--cyan);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--pink-glow);
+}
+
+/* 6. HEADER / HERO */
+
 .app-header {
-    background: linear-gradient(135deg, #142B45, #234B70);
-    color: #FFFFFF;
-    padding: 28px;
-    border-radius: 12px;
-    text-align: center;
-    border-bottom: 5px solid #F28C28;
-    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    margin-bottom: 22px;
+
+    background:
+        radial-gradient(ellipse at 80% 20%,
+            rgba(255, 46, 154, 0.15),
+            transparent 45%),
+        linear-gradient(135deg,
+            rgba(16, 25, 42, 0.96),
+            rgba(5, 6, 10, 0.94));
+
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--pink);
+    border-radius: 22px;
+
+    box-shadow: var(--shadow-blue);
 }
 
 .app-header h1 {
-    color: #FFFFFF;
-    font-size: 30px;
-    letter-spacing: 2px;
+    color: var(--white);
+    text-shadow: 0 0 20px rgba(159, 216, 255, 0.3);
 }
 
 .app-header p {
-    color: #DCEAF2;
-    font-size: 15px;
+    color: var(--cyan);
+    line-height: 1.7;
 }
 
-/* Input fields */
-.stTextArea textarea,
-.stTextInput input {
-    background-color: #FFFFFF;
-    color: #142B45;
-    border: 1px solid #A9C3D3;
-    border-radius: 8px;
+.hero-title {
+    color: var(--white);
+    text-shadow: 0 0 22px rgba(255, 46, 154, 0.35);
 }
 
-/* Buttons */
-.stButton>button {
-    background-color: #142B45;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 22px;
+.hero-subtitle {
+    color: var(--cyan);
+    font-size: 1rem;
+    line-height: 1.7;
 }
 
-.stButton>button:hover {
-    background-color: #234B70;
-    color: #FFFFFF;
-    border: 1px solid #F28C28;
+/* 7. OFFLINE BADGE */
+
+.offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 14px;
+    margin-bottom: 14px;
+
+    color: var(--allowed);
+    background: rgba(121, 230, 203, 0.08);
+    border: 1px solid rgba(121, 230, 203, 0.35);
+    border-radius: 30px;
+
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
 
-/* Section headings */
-h1,
-h2,
-h3 {
-    color: #142B45;
-}
+/* 8. GLASS CARDS */
 
-/* Verdict card */
-.verdict-card {
-    background-color: #FFFFFF;
-    border: 2px solid #A9C3D3;
-    border-left: 7px solid #F28C28;
-    border-radius: 10px;
+.glass-card,
+.verdict-card,
+.proof-card,
+.document-card,
+.qr-card,
+.empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 22px;
-    margin-top: 20px;
-    box-shadow: 0 3px 10px rgba(20, 43, 69, 0.08);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
 }
 
-/* Emergency section */
-.emergency-card {
-    background-color: #FFF1E8;
-    border-left: 6px solid #E65C25;
+.glass-card:hover,
+.document-card:hover {
+    border-color: var(--pink-border);
+    box-shadow: var(--shadow-pink);
+    transform: translateY(-2px);
+}
+
+/* 9. SEARCH AREA */
+
+.search-panel {
+    padding: 25px;
+    background: rgba(11, 16, 27, 0.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.search-panel h2 {
+    color: var(--ice);
+}
+
+.search-label {
+    color: var(--cyan);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+/* 10. INPUTS AND TEXT AREAS */
+
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] {
+    background-color: #101725 !important;
+    color: var(--white) !important;
+
+    border: 1px solid rgba(159, 216, 255, 0.22) !important;
+    border-radius: 12px !important;
+
+    font-family: "Inter", sans-serif !important;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    border-color: var(--pink) !important;
+    box-shadow: 0 0 0 1px var(--pink) !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #8193A9 !important;
+}
+
+.stSelectbox label,
+.stTextInput label,
+.stTextArea label {
+    color: var(--cyan) !important;
+    font-weight: 600;
+}
+
+/* 11. BUTTONS */
+
+.stButton>button,
+.stDownloadButton>button {
+    min-height: 46px;
+    padding: 10px 22px;
+
+    color: white;
+    background: linear-gradient(110deg,
+            #E91E87,
+            #FF2E9A);
+
+    border: 1px solid rgba(255, 125, 190, 0.55);
+    border-radius: 12px;
+
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    box-shadow: 0 0 18px rgba(255, 46, 154, 0.2);
+
+    transition: all 0.25s ease;
+}
+
+.stButton>button:hover,
+.stDownloadButton>button:hover {
+    color: white;
+    background: linear-gradient(110deg,
+            #FF2E9A,
+            #FF65B8);
+
+    border-color: var(--pink-glow);
+    box-shadow: 0 0 25px rgba(255, 46, 154, 0.42);
+    transform: translateY(-2px);
+}
+
+.stButton>button:active {
+    transform: scale(0.98);
+}
+
+/* 12. SIDEBAR */
+
+section[data-testid="stSidebar"] {
+    background:
+        linear-gradient(180deg,
+            #0B101B,
+            #070910);
+
+    border-right: 1px solid var(--border);
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: var(--ice);
+}
+
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label {
+    color: var(--neutral);
+}
+
+section[data-testid="stSidebar"] .stToggle label {
+    color: var(--white) !important;
+}
+
+/* 13. VERDICT CARDS */
+
+.verdict-card {
+    margin-top: 22px;
+    padding: 26px;
+}
+
+.verdict-allowed {
+    border-left: 4px solid var(--allowed);
+    box-shadow: 0 0 22px rgba(121, 230, 203, 0.09);
+}
+
+.verdict-permit {
+    border-left: 4px solid var(--permit);
+    box-shadow: 0 0 22px rgba(255, 198, 109, 0.09);
+}
+
+.verdict-denied {
+    border-left: 4px solid var(--denied);
+    box-shadow: 0 0 22px rgba(255, 91, 104, 0.09);
+}
+
+.verdict-unknown {
+    border-left: 4px solid var(--neutral);
+}
+
+.verdict-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+.verdict-allowed .verdict-title {
+    color: var(--allowed);
+}
+
+.verdict-permit .verdict-title {
+    color: var(--permit);
+}
+
+.verdict-denied .verdict-title {
+    color: var(--denied);
+}
+
+.verdict-unknown .verdict-title {
+    color: var(--neutral);
+}
+
+.verdict-answer {
+    color: var(--white);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+/* 14. PROOF / CITATIONS */
+
+.proof-card {
+    margin-top: 14px;
+    background: rgba(13, 22, 36, 0.9);
+    border-left: 3px solid var(--cyan);
+}
+
+.proof-card h3 {
+    color: var(--cyan);
+}
+
+.proof-card blockquote {
+    margin: 12px 0;
+    padding: 14px 18px;
+
+    color: var(--ice);
+    background: rgba(159, 216, 255, 0.06);
+
+    border-left: 3px solid var(--pink);
+    border-radius: 8px;
+
+    font-style: italic;
+    line-height: 1.7;
+}
+
+.proof-label {
+    color: var(--cyan);
+    font-weight: 700;
+    font-size: 0.82rem;
+}
+
+.proof-value {
+    color: var(--white);
+}
+
+/* 15. EMERGENCY MODE */
+
+.emergency-banner {
     padding: 18px;
+    margin: 15px 0;
+
+    color: #FFE6E8;
+    background: rgba(255, 50, 70, 0.12);
+
+    border: 1px solid rgba(255, 91, 104, 0.55);
+    border-left: 5px solid var(--denied);
+    border-radius: 12px;
+
+    box-shadow: 0 0 20px rgba(255, 91, 104, 0.12);
+}
+
+.emergency-banner h3 {
+    color: var(--denied);
+}
+
+.emergency-step {
+    padding: 12px;
+    margin: 8px 0;
+
+    background: rgba(255, 255, 255, 0.035);
     border-radius: 8px;
 }
 
-/* Improve input text visibility */
-.stTextArea textarea,
-.stTextInput input {
-    color: #142B45 !important;
-    background-color: #FFFFFF !important;
+/* 16. DOCUMENT LIBRARY */
+
+.document-card {
+    margin-bottom: 14px;
+    padding: 18px;
 }
 
-.stTextArea textarea::placeholder,
-.stTextInput input::placeholder {
-    color: #718096 !important;
-    opacity: 1;
+.document-card h3 {
+    color: var(--ice);
 }
 
-/* Improve button visibility */
-.stButton>button {
-    background-color: #142B45 !important;
-    color: #FFFFFF !important;
-    font-weight: 600;
-    min-height: 45px;
+.document-meta {
+    color: var(--neutral);
+    font-size: 0.82rem;
 }
 
-.stButton>button p {
-    color: #FFFFFF !important;
+/* 17. QR SHARE */
+
+.qr-card {
+    text-align: center;
+    border-color: var(--pink-border);
+}
+
+.qr-card h3 {
+    color: var(--pink-glow);
+}
+
+.qr-card img {
+    max-width: 220px;
+    border-radius: 12px;
+}
+
+/* 18. EMPTY STATE */
+
+.empty-state {
+    text-align: center;
+    padding: 45px 25px;
+    background: rgba(11, 16, 27, 0.65);
+}
+
+.empty-state h2 {
+    color: var(--ice);
+}
+
+.empty-state p {
+    color: var(--neutral);
+    line-height: 1.8;
+}
+
+/* 19. POLAR BEAR CANVAS */
+
+#bear-canvas,
+.polar-bear-canvas {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: 0 auto;
+
+    background: transparent;
+}
+
+/* 20. SNOW CANVAS */
+
+#snow-canvas,
+.snow-canvas {
+    pointer-events: none;
+    background: transparent;
+}
+
+/* 21. LOADING / COMPASS */
+
+.loading-compass {
+    width: 55px;
+    height: 55px;
+    margin: 20px auto;
+
+    border: 3px solid rgba(159, 216, 255, 0.15);
+    border-top-color: var(--pink);
+    border-right-color: var(--cyan);
+    border-radius: 50%;
+
+    animation: compass-spin 1.5s linear infinite;
+}
+
+@keyframes compass-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 22. COLD MODE */
+
+body:has(.cold-mode-marker) .stApp {
+    background: #030811;
+}
+
+body:has(.cold-mode-marker) .glass-card,
+body:has(.cold-mode-marker) .verdict-card,
+body:has(.cold-mode-marker) .proof-card {
+    backdrop-filter: none;
+    box-shadow: none;
+    animation: none !important;
+    transition: none !important;
+}
+
+/* 23. DIVIDERS */
+
+hr {
+    border-color: rgba(159, 216, 255, 0.14) !important;
+}
+
+[data-testid="stDivider"] {
+    border-color: var(--border) !important;
+}
+
+/* 24. SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #05060A;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #28394D;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--pink);
+}
+
+/* 25. STREAMLIT CLEANUP */
+
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+/* 26. RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+    .main .block-container {
+        padding: 1rem;
+    }
+
+    .app-header {
+        padding: 20px;
+    }
+
+    .glass-card,
+    .verdict-card,
+    .proof-card {
+        padding: 17px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    .verdict-title {
+        font-size: 1.4rem;
+    }
+}
+
+/* 27. REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* FULL-PAGE POLARIS SNOW EFFECT */
+
+.snow-active {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99999;
+    overflow: hidden;
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff 98%, transparent),
+        radial-gradient(2px 2px at 100px 150px, #dff6ff 98%, transparent),
+        radial-gradient(3px 3px at 200px 80px, #ffffff 98%, transparent),
+        radial-gradient(2px 2px at 300px 200px, #dff6ff 98%, transparent),
+        radial-gradient(3px 3px at 400px 120px, #ffffff 98%, transparent);
+    background-size: 450px 300px;
+    animation: polar-snow-fall 12s linear infinite;
+}
+
+.snow-active::before,
+.snow-active::after {
+    content: "";
+    position: absolute;
+    inset: -100%;
+    background-image:
+        radial-gradient(2px 2px at 50px 60px, white 98%, transparent),
+        radial-gradient(3px 3px at 150px 180px, #dff6ff 98%, transparent),
+        radial-gradient(2px 2px at 250px 100px, white 98%, transparent),
+        radial-gradient(3px 3px at 350px 220px, #dff6ff 98%, transparent);
+    background-size: 400px 300px;
+    animation: polar-snow-fall 18s linear infinite;
+}
+
+.snow-active::after {
+    opacity: 0.45;
+    transform: scale(1.3);
+    animation-duration: 25s;
+}
+
+@keyframes polar-snow-fall {
+    from {
+        background-position: 0 -300px;
+    }
+
+    to {
+        background-position: 100px 600px;
+    }
+}
+
+/* 🎄 POLARIS CHRISTMAS EDITION */
+
+/* Christmas light string */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 24px;
+    z-index: 100000;
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle at 5% 12px, #ff3b5c 5px, transparent 7px),
+        radial-gradient(circle at 15% 12px, #36ff9f 5px, transparent 7px),
+        radial-gradient(circle at 25% 12px, #ffe66d 5px, transparent 7px),
+        radial-gradient(circle at 35% 12px, #42d9ff 5px, transparent 7px),
+        radial-gradient(circle at 45% 12px, #ff3b5c 5px, transparent 7px),
+        radial-gradient(circle at 55% 12px, #36ff9f 5px, transparent 7px),
+        radial-gradient(circle at 65% 12px, #ffe66d 5px, transparent 7px),
+        radial-gradient(circle at 75% 12px, #42d9ff 5px, transparent 7px),
+        radial-gradient(circle at 85% 12px, #ff3b5c 5px, transparent 7px),
+        radial-gradient(circle at 95% 12px, #36ff9f 5px, transparent 7px);
+
+    animation: christmas-lights 2s ease-in-out infinite alternate;
+}
+
+@keyframes christmas-lights {
+    from {
+        filter: brightness(0.8);
+    }
+    to {
+        filter: brightness(1.8);
+    }
+}
+
+/* Festive card glow */
+.glass-card,
+.verdict-card,
+.proof-card {
+    transition: box-shadow 0.3s ease;
+}
+
+.glass-card:hover,
+.verdict-card:hover,
+.proof-card:hover {
+    box-shadow:
+        0 0 15px rgba(54, 255, 159, 0.16),
+        0 0 25px rgba(255, 46, 154, 0.12);
+}
+
+/* Christmas accent */
+h1, h2 {
+    text-shadow: 0 0 12px rgba(66, 217, 255, 0.2);
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    body::before {
+        animation: none;
+    }
 }
