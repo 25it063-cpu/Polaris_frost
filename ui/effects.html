@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        #bearCanvas {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bearCanvas" width="600" height="400" role="img"
+        aria-label="Illustration of a polar bear standing on Arctic ice"></canvas>
+
+    <script>
+        const canvas = document.getElementById("bearCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let frame = 0;
+
+        function drawBear() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const bob = Math.sin(frame * 0.025) * 4;
+
+            ctx.save();
+            ctx.translate(0, bob);
+
+            // Arctic background glow
+            const glow = ctx.createRadialGradient(300, 210, 20, 300, 210, 240);
+            glow.addColorStop(0, "rgba(159,216,255,0.18)");
+            glow.addColorStop(1, "rgba(5,6,10,0)");
+
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 600, 400);
+
+            // Snow ground
+            ctx.beginPath();
+            ctx.moveTo(0, 325);
+            ctx.quadraticCurveTo(180, 295, 310, 325);
+            ctx.quadraticCurveTo(460, 350, 600, 310);
+            ctx.lineTo(600, 400);
+            ctx.lineTo(0, 400);
+            ctx.closePath();
+
+            ctx.fillStyle = "#B9DDF0";
+            ctx.fill();
+
+            // Ground shadow
+            ctx.beginPath();
+            ctx.ellipse(310, 329, 155, 18, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(5,15,35,0.35)";
+            ctx.fill();
+
+            // Bear glow
+            ctx.shadowColor = "rgba(159,216,255,0.7)";
+            ctx.shadowBlur = 22;
+
+            // Back legs
+            ctx.fillStyle = "#DDECF5";
+
+            ctx.beginPath();
+            ctx.ellipse(235, 286, 31, 53, -0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(355, 285, 31, 53, 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Main body
+            ctx.beginPath();
+            ctx.ellipse(298, 237, 122, 75, -0.04, 0, Math.PI * 2);
+            ctx.fillStyle = "#F1F8FC";
+            ctx.fill();
+
+            // Neck
+            ctx.beginPath();
+            ctx.ellipse(385, 201, 55, 65, 0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Head
+            ctx.beginPath();
+            ctx.ellipse(410, 142, 68, 61, 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ears
+            ctx.beginPath();
+            ctx.arc(365, 91, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(450, 92, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+
+            // Inner ears
+            ctx.fillStyle = "#A9C9DB";
+
+            ctx.beginPath();
+            ctx.arc(365, 91, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(450, 92, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 🎅 CHRISTMAS SANTA HAT
+
+            // Red hat body
+            ctx.beginPath();
+            ctx.moveTo(365, 96);
+            ctx.quadraticCurveTo(365, 55, 405, 35);
+            ctx.quadraticCurveTo(435, 20, 458, 43);
+            ctx.quadraticCurveTo(440, 58, 450, 91);
+            ctx.quadraticCurveTo(405, 105, 365, 96);
+            ctx.closePath();
+
+            ctx.fillStyle = "#E91E63";
+            ctx.shadowColor = "rgba(255,46,154,0.6)";
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // White fluffy brim
+            ctx.beginPath();
+            ctx.ellipse(408, 96, 48, 10, -0.08, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+
+            // Fluffy brim texture
+            for (let i = 0; i < 7; i++) {
+                ctx.beginPath();
+                ctx.arc(370 + i * 12, 96, 5, 0, Math.PI * 2);
+                ctx.fillStyle = "#EAF5FA";
+                ctx.fill();
+            }
+
+            // White pom-pom
+            ctx.beginPath();
+            ctx.arc(458, 43, 12, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.shadowColor = "#FFFFFF";
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Muzzle
+            ctx.beginPath();
+            ctx.ellipse(453, 161, 37, 27, 0.15, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+
+            // Nose
+            ctx.beginPath();
+            ctx.ellipse(481, 145, 12, 9, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "#17212F";
+            ctx.fill();
+
+            // Eye
+            ctx.beginPath();
+            ctx.arc(432, 128, 5, 0, Math.PI * 2);
+            ctx.fillStyle = "#101722";
+            ctx.fill();
+
+            // Mouth
+            ctx.beginPath();
+            ctx.moveTo(479, 153);
+            ctx.quadraticCurveTo(473, 174, 457, 174);
+            ctx.strokeStyle = "#50677A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Front paws
+            ctx.fillStyle = "#EAF5FA";
+
+            ctx.beginPath();
+            ctx.ellipse(275, 307, 35, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(354, 307, 35, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Floating snow particles
+            for (let i = 0; i < 18; i++) {
+                const x = (i * 83 + frame * 0.35) % 600;
+                const y = (i * 47 + frame * 0.65) % 330;
+
+                ctx.beginPath();
+                ctx.arc(x, y, i % 3 === 0 ? 2 : 1, 0, Math.PI * 2);
+                ctx.fillStyle = i % 5 === 0
+                    ? "rgba(255,92,184,0.65)"
+                    : "rgba(232,244,255,0.65)";
+                ctx.fill();
+            }
+
+            ctx.restore?.();
+
+            frame++;
+
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                requestAnimationFrame(drawBear);
+            }
+        }
+
+
+        drawBear();
+    </script>
+
+</body>
+
+</html>
