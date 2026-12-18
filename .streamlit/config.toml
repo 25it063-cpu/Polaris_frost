@@ -1,3 +1,5 @@
+[browser]
+gatherUsageStats = false
 
 [theme]
 base = "dark"
@@ -9,4 +11,4 @@ font = "sans serif"
 
 [server]
 headless = true
-
+address = "127.0.0.1"
