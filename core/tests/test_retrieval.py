@@ -449,7 +449,15 @@ class OllamaMappingTest(unittest.TestCase):
         module, calls = _fake_ollama()
         self.assertEqual(self._embed_with(module), [0.25, 0.5])
         self.assertEqual(calls[0]["client"]["host"], config.OLLAMA_HOST)
-        self.assertEqual(calls[1]["embed"], {"model": config.EMBED_MODEL, "input": "sample query"})
+        self.assertEqual(
+            calls[1]["embed"],
+            {
+                "model": config.EMBED_MODEL,
+                "input": "sample query",
+                "keep_alive": config.EMBED_KEEP_ALIVE,
+            },
+        )
+        self.assertEqual(config.EMBED_KEEP_ALIVE, 0.0)  # default: unload after each query
 
     def test_search_uses_ollama_when_no_embedder_is_injected(self) -> None:
         module, _ = _fake_ollama()

@@ -11,12 +11,14 @@ Rules for every task:
 
 | Task | Status |
 |---|---|
-| T0 | Partial (read-only checks done, Ollama not installed, see findings) |
+| T0 | Partial. Ollama 0.40.23 and both tags confirmed, timings and RAM recorded (see T0 results). Open: the note has not been handed to M5 and the team (required by "Done when"), and generation speed rests on one short sample. |
 | T1 | Done. Implemented and verified (core suite: 122 tests passing at commit `b80e865`). |
 | T2 | Done. Implemented and verified (same 122-test core suite). |
 | T3 | Done. Implemented and verified (same 122-test core suite). |
-| T7 | Not started |
-| T12 | Blocked. Needs Ollama installed and the configured model tags available (see T0 findings). No real-model integration has been done. |
+| T7 | Done. Retrieval and its tests (fake collection and real temporary Chroma) pass. Validation on the real library waits for T15 (M2). |
+| T12 | Done. `core/llm.py` with mocked tests and a real-Ollama test on a `[SAMPLE]` passage. |
+| T17 | Done. Real `core/engine.py`, `core/classifier.py`, mocked tests for every acceptance criterion, real Ollama + Chroma smoke on `[SAMPLE]` passages. |
+| T22 | Partial. `app.py` works end to end with built-in fallbacks. M3 and M4 modules named in design.md 5.9 do not exist yet (see T22 notes). |
 | others | Not started |
 
 ### T0 findings (development laptop, read-only checks)
@@ -26,6 +28,22 @@ Rules for every task:
 - Feasibility: not measurable until Ollama and the models are present. No timing or memory numbers exist yet. With no discrete GPU, inference is CPU-bound and generation speed is the main risk (T1 in design.md). Free RAM of 2.5 GB is low. Close other applications before measuring.
 - `pytest` is not installed. Nothing was installed.
 
+### T0 results (development laptop, 2026-12-18 session)
+- Ollama 0.40.23 at `http://localhost:11434`. `ollama list`: `qwen3.5:4b` (3.3 GB) and `qwen3-embedding:0.6b` (639 MB) both present. Python 3.12.4, ollama package 0.6.5, chromadb 1.5.9.
+- Embedding: dimension 1024. 2.4 to 3.2 s wall per call including model load.
+- Generation (CPU only, `think=False`): about 7 tok/s once warm (22 tokens in 3.1 s). Cold load of the LLM took about 15 s.
+- Real pipeline latency (retrieval + one generation with 2 to 3 passages, `[SAMPLE]` data): 24 to 44 s per question with the embedding model unloaded after each query, 69 to 113 s when both models stayed loaded and free RAM fell to 0.24 GB. Hence `EMBED_KEEP_ALIVE = 0` and `GENERATION_TIMEOUT_S = 120`. NF targets for latency are not met on this laptop. A 6-passage prompt will be slower. Decide on a demo fallback (recorded video, smaller `num_ctx`, or k) after the real library exists.
+- RAM: free RAM varied between 0.7 and 5.6 GB (of 15.69 GB). With the LLM loaded free RAM was 0.74 to 2.2 GB. Both models were never loaded together by the scripts.
+- Model behaviour: with a `[SAMPLE]` passage saying visitors "must register", the model returned `Allowed` with a correct verbatim quote. A reviewer may read that as `Needs permit` or `Info`. Verdict correctness is a model judgement and is measured in T23, not guaranteed.
+- Score observation (3 `[SAMPLE]` passages only, not calibration): relevant query 0.80, unrelated queries 0.36 to 0.44. The 0.30 placeholder gate let an unrelated question reach the model, which then returned no verifiable quote, so the verdict still failed closed. Calibrate on the real library (T18/T24).
+- Embedding keep-alive trade-off (measured, embedding model only): `keep_alive=0` costs 1.8 to 2.0 s per call warm-start (4.7 s cold), resident costs 0.05 to 0.09 s but holds about 1 GB of RAM (free RAM 5.44 to 4.49 GB). Emergency mode adds one extra retrieval, so with the default (0) it adds about 2 s, which is at the AC9.4 limit. The default stays 0 because the LLM alone left 0.7 to 2.2 GB free. On a laptop with enough free RAM set `POLAR_EMBED_KEEP_ALIVE=10m`.
+
+### T22 notes
+- `app.py` uses these names from design.md 5.9 when they exist and a built-in fallback when they do not: `ui.layout.render_sidebar`, `ui.layout.render_error`, `ui.verdict_card.render_verdict_card`, `features.qr.make_qr_png`, `features.emergency.is_emergency`.
+- Missing today: `ui/layout.py`, `ui/verdict_card.py`, `features/qr.py` (M4 has `features/qr_share.py: make_qr_bytes(result, question, team)`, which `app.py` uses as a fallback), and `features.emergency.is_emergency` / `build_emergency_steps` (M4's file only has a Streamlit renderer). Existing `ui/components.py` renders the answer through `unsafe_allow_html` without escaping, and passes emergency step dicts to `st.warning`. `app.py` therefore does not use it.
+- Browser check with Wi-Fi off, the real index (T15) and the real emergency module (T20) remain open.
+- M3: the card must render model and PDF-derived text (answer, doc, section, quote) as plain text, never as Markdown. `st.markdown`, `st.write` and `st.caption` would load remote images from `![](http://...)`. `app.py` does this in its fallback card and tests it. A card in `ui/verdict_card.py` has to do the same, and `ui/components.py` does not (it also uses `unsafe_allow_html`).
+- M4: emergency steps are now verified again by the engine. A step is returned only if its citation is reproduced by `verify_quote` on a chunk that `search_fn` returned during the build (or on a main-retrieval chunk), the citation metadata equals that chunk's, and the step text is an exact part of that chunk. Use only the injected `search_fn`; steps built from other retrieval are dropped.
 ## Timeline (6 hours, realistic)
 
 Parallel columns after H0:30. M1 is the bottleneck, so the order for M1 is chosen so nobody else waits on M1 after H1:00.
@@ -78,16 +96,16 @@ M1 time budget: T0 15 + T1 25 + T3 10 + hygiene 10 + T2 40 + T12 40 + T7 30 + T1
   - Tests in `core/tests/test_verifier.py`: exact quote accepted, paraphrase rejected, curly quotes and double spaces accepted, line-break hyphenation accepted, quote from a different chunk rejected, too short and too long rejected, returned text equals the original slice.
   - Done when those tests pass.
 
-- [ ] **T12. LLM integration** (M1, [CP], depends on T0 models present, T1)
+- [x] **T12. LLM integration** (M1, [CP], depends on T0 models present, T1)
   - `core/llm.py`: prompt build, JSON-schema `format`, `temperature=0`, thinking disabled or stripped, timeout, one retry, error mapping to `OllamaUnavailableError`/`GenerationTimeoutError`.
   - Done when: mocked tests cover bad JSON, timeout and a missing model, and a manual script gets valid JSON from the real model on a hand-written `[SAMPLE]` passage.
 
-- [ ] **T7. Retrieval** (M1, [CP], depends on T1; real validation needs T15)
+- [x] **T7. Retrieval** (M1, [CP], depends on T1; real validation needs T15)
   - `core/retrieval.py`: `distance_to_score`, `search(query, team, k)` (matches `SearchFn`), team filter, `embed_model` check, `IndexNotReadyError`.
   - Tests in `core/tests/test_retrieval.py` with a tiny temporary Chroma collection built from cosine **distances** and converted with the same `distance_to_score`. They prove: `UK` never returns an India-only chunk, `India` never returns a UK-only chunk, International is returned under India, UK and Both, `Both` returns all, results sorted by descending score, the threshold gate passes on equality.
   - Done when those tests pass.
 
-- [ ] **T17. Engine and classifier** (M1, [CP], depends on T2, T7, T12)
+- [x] **T17. Engine and classifier** (M1, [CP], depends on T2, T7, T12)
   - `core/classifier.py` and the real `core/engine.py` per design.md section 6. This includes: `emergency_active = emergency or is_emergency(question)`, the guarded lazy import of `features.emergency`, injection of `search_fn` and `verify_fn`, emergency isolation, `last_diagnostics()`. Replaces the stub.
   - Tests in `core/tests/test_engine.py` (mocked retrieval and LLM, fake emergency module): all quotes fail -> `Not in library`; low score -> LLM not called; toggle on forces emergency; auto-detected emergency runs with toggle off; emergency exception leaves verdict unchanged; steps run after the low-score early return; result passes `validate_result`.
   - Done when those tests pass.
