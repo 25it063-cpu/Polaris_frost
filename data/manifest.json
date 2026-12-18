@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "doc_id": "antarctic-treaty",
+      "filename": "antarctic_treaty.pdf.pdf",
+      "title": "The Antarctic Treaty",
+      "country": "International",
+      "type": "Treaty",
+      "date": "1959-12-01",
+      "source_name": "Antarctic Treaty Secretariat",
+      "source_url": "https://www.ats.aq/e/antarctictreaty.html"
+    },
+    {
+      "doc_id": "environmental-protocol",
+      "filename": "environmental_protocol.pdf.pdf",
+      "title": "Protocol on Environmental Protection to the Antarctic Treaty",
+      "country": "International",
+      "type": "Environmental Protocol",
+      "date": "1991-10-04",
+      "source_name": "Antarctic Treaty Secretariat",
+      "source_url": "https://www.ats.aq/e/protocol.html"
+    },
+    {
+      "doc_id": "indian-antarctic-act-2022",
+      "filename": "indian_antarctic_act.pdf",
+      "title": "The Indian Antarctic Act, 2022",
+      "country": "India",
+      "type": "Legislation",
+      "date": "2022-08-06",
+      "source_name": "India Code",
+      "source_url": "https://www.indiacode.nic.in/bitstream/123456789/19581/1/aA2022-13.pdf"
+    },
+    {
+      "doc_id": "uk-antarctic-act-1994",
+      "filename": "uk_antarctic_act.pdf.pdf",
+      "title": "Antarctic Act 1994",
+      "country": "UK",
+      "type": "Legislation",
+      "date": "1994-07-05",
+      "source_name": "UK Legislation",
+      "source_url": "https://www.legislation.gov.uk/ukpga/1994/15"
+    }
+  ],
+  "excluded_documents": [
+    {
+      "filename": "antarctic_field_safety_manual.pdf.pdf",
+      "title": "2027 USAP Continental Field Manual and Field First Aid",
+      "source_name": "U.S. National Science Foundation, Office of Polar Programs",
+      "reason": "USA is not a supported retrieval country. Excluded to prevent incorrect country classification."
+    }
+  ]
+}

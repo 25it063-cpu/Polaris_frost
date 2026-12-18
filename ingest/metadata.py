@@ -1,64 +1,72 @@
+"""Attach verified manifest metadata to extracted PDF chunks."""
 
-from pathlib import Path
+import json
 
-DOCUMENT_METADATA = {
-    "antarctic_treaty.pdf": {
-        "country": "International",
-        "type": "Treaty",
-        "date": "1959-12-01"
-    },
-    "environmental_protocol.pdf": {
-        "country": "International",
-        "type": "Environmental Protocol",
-        "date": "1991-06-14"
-    },
-    "indian_antarctic_act.pdf": {
-        "country": "India",
-        "type": "Legislation",
-        "date": "2022-08-06"
-    },
-    "uk_antarctic_act.pdf": {
-        "country": "UK",
-        "type": "Legislation",
-        "date": "1994-07-21"
-    },
-    "antarctic_field_safety_manual.pdf": {
-        "country": "USA",
-        "type": "Field Safety Manual",
-        "date": "2027"
-    }
-}
+from ingest.settings import MANIFEST_PATH
+from core.types import COUNTRIES
+
+
+def load_manifest() -> dict:
+    with MANIFEST_PATH.open("r", encoding="utf-8-sig") as file:
+        manifest = json.load(file)
+
+    if manifest.get("schema_version") != 1:
+        raise ValueError("Unsupported manifest schema version")
+
+    return manifest
 
 
 def add_metadata(chunks: list[dict]) -> list[dict]:
+    manifest = load_manifest()
+
+    documents = {
+        item["filename"]: item
+        for item in manifest.get("documents", [])
+    }
+
     tagged_chunks = []
+    excluded = {
+        item["filename"]
+        for item in manifest.get("excluded_documents", [])
+    }
 
     for chunk in chunks:
-        filename = Path(chunk["filename"]).name
+        filename = chunk["filename"]
 
-        while filename.lower().endswith(".pdf.pdf"):
-            filename = filename[:-4]
+        if filename in excluded:
+            continue
 
-        document_info = DOCUMENT_METADATA.get(filename)
+        info = documents.get(filename)
 
-        if document_info is None:
-            document_info = {
-                "country": "Unknown",
-                "type": "Unknown",
-                "date": "Unknown"
-            }
+        if info is None:
+            raise ValueError(
+                f"PDF missing from manifest: {filename}"
+            )
 
-        tagged_chunk = {
-            **chunk,
-            "doc": filename,
-            "country": document_info["country"],
-            "type": document_info["type"],
-            "date": document_info["date"],
-            "page": chunk["page_number"],
-            "section": "Not identified"
-        }
+        country = info["country"]
 
-        tagged_chunks.append(tagged_chunk)
+        if country not in COUNTRIES:
+            raise ValueError(
+                f"Unsupported country '{country}' in {filename}"
+            )
+
+        doc_id = info["doc_id"]
+        page = int(chunk["page_number"])
+        number = int(chunk["chunk_number"])
+
+        chunk_id = f"{doc_id}-p{page:04d}-c{number:03d}"
+
+        tagged_chunks.append({
+            "chunk_id": chunk_id,
+            "text": chunk["text"],
+            "doc_id": doc_id,
+            "doc": info["title"],
+            "country": country,
+            "type": info["type"],
+            "date": info["date"],
+            "page": page,
+            "section": "Not identified",
+        })
 
     print(f"Metadata added to {len(tagged_chunks)} chunks")
     return tagged_chunks
