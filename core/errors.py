@@ -52,6 +52,14 @@ class ResultContractError(PolarLibrarianError):
     default_user_message = "An internal error occurred while preparing the answer."
 
 
+class InvalidModelOutputError(PolarLibrarianError):
+    """The model output was not valid after the allowed retry. Internal: the engine
+    turns it into a ``Not in library`` result, so it never reaches the UI."""
+
+    code = "invalid_model_output"
+    default_user_message = "The local model returned an unusable answer. Try again."
+
+
 ALL_ERRORS: tuple[type[PolarLibrarianError], ...] = (
     InvalidQuestionError,
     InvalidTeamError,
@@ -59,4 +67,5 @@ ALL_ERRORS: tuple[type[PolarLibrarianError], ...] = (
     OllamaUnavailableError,
     GenerationTimeoutError,
     ResultContractError,
+    InvalidModelOutputError,
 )

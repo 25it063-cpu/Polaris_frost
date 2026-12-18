@@ -286,7 +286,7 @@ Chroma collection `polar_chunks`, cosine space (`hnsw:space = cosine`).
 | UI fixtures | `ui.sample_results.SAMPLE_RESULTS: dict[Verdict, Result]` (all `[SAMPLE]`) | M3 |
 | Eval | `tests/run_eval.py` imports only `core.answer`, `core.validate_result` and `core.engine.last_diagnostics` through the public wrapper | M5 |
 
-`last_diagnostics` is exposed as a public name in `core/__init__.py` from T17 on (add it to section 5.4's list at that time).
+`last_diagnostics` is a public name in `core/__init__.py` (added in T17). Section 5.4's list is extended accordingly: `answer`, `last_diagnostics`, `validate_result`, `verify_quote`.
 
 ## 6. Data flow: normal question
 
@@ -352,8 +352,23 @@ All project exceptions subclass `PolarLibrarianError` and carry a stable `code` 
 | `OllamaUnavailableError` | `ollama_unavailable` | connection refused or model not found | "Local AI service is not available. Start Ollama and check that the configured models are installed." |
 | `GenerationTimeoutError` | `generation_timeout` | LLM exceeds the timeout | "The local model timed out. Try again." |
 | `ResultContractError` | `result_contract` | internal invariant broken | generic error plus log |
+| `InvalidModelOutputError` | `invalid_model_output` | model reply is not schema-valid after one retry (internal) | never shown: the engine returns `Not in library` and records the code in diagnostics |
 
 Soft failures (bad JSON after one retry, all quotes rejected, low score) return a valid `Not in library` Result and record an `error_code` in diagnostics. Hard failures raise. Emergency failures are soft (section 5.3). The UI never displays raw model output.
+
+## 9a. Implemented LLM and engine behavior (T12, T17)
+
+- `core.llm.generate(question, chunks, *, chat_fn=None, info=None)`: numbered passages with `chunk_id`, jurisdiction, date and page in the header, passage text between fence lines (see "Prompt fence" below). Ollama `format` is the JSON schema (verdict enum, answer, at most `LLM_MAX_QUOTES` quotes). `temperature=0`, `seed=0`, `think=False`, `num_ctx=4096`, `num_predict=600`, `keep_alive=10m`. Thinking blocks and code fences are stripped before parsing. A reply cut off at the token limit counts as invalid.
+- Invalid reply: one retry with a corrective note, then `InvalidModelOutputError` (message holds no model text). Connection refused, missing model (HTTP 404) and rejected requests map to `OllamaUnavailableError` and are not retried. A read or connect timeout maps to `GenerationTimeoutError` and is not retried. `GENERATION_TIMEOUT_S` defaults to 120 (measured: cold pipeline 24 to 113 s on the dev laptop).
+- `core.llm.warm_up()` loads the model without generating. Used by `app.py` only.
+- Embedding calls use `keep_alive = EMBED_KEEP_ALIVE` (default 0, unload after each query) so the embedding model and the LLM are not resident together on low-RAM laptops.
+- `core.engine.run_answer(...)` is `answer` with injectable `search_fn`, `verify_fn`, `generate_fn` and `emergency_module`. `answer(question, team, *, emergency=False)` calls it with the real dependencies. When a `verify_fn` is injected, the main path verifies quote by quote with it. The default path uses `verifier.verify_quotes` (overlap merging).
+- Soft failures (low score, no chunks, invalid model output, no verified quote) return the fixed `Not in library` result. The emergency hook runs after all of them. `IndexNotReadyError`, `OllamaUnavailableError` and `GenerationTimeoutError` from the main path propagate.
+- Diagnostics are built per call and published to **thread-local** storage, so concurrent sessions (one thread each in Streamlit) never overwrite each other. `last_diagnostics()` returns the calling thread's latest call, `{}` if it has made none, and after an invalid-input call only `{"error_code": ...}` (no stale data). Keys: `latency_ms`, `retrieved`, `best_score`, `llm_called`, `llm_attempts`, `quotes_proposed`, `citations_kept`, `not_in_library_reason` (`no_retrieval_results`, `low_retrieval_score`, `invalid_model_output`, `model_not_in_library`, `no_verified_evidence`, `blank_model_answer`), `emergency_active`, `emergency_steps`, `emergency_steps_dropped`, `error_code` (set for failures and soft failures, not when the model itself says `Not in library`), `emergency_error_code`.
+- **Emergency steps are verified again by the engine (AC9.2).** The `search_fn` given to `build_emergency_steps` records deep copies of every chunk it returns. A step is returned only if the schema is valid and some recorded chunk (or a main-retrieval chunk) satisfies both: `verify_quote(citation.quote, chunk) == citation` (metadata and original-text slice match exactly) and `verify_quote(step, chunk)` succeeds (the step text is an exact part of the chunk). Anything else is dropped and counted in `emergency_steps_dropped`. A step needs a chunk reference, which the Citation shape lacks, so provenance is matched by metadata and text. The feature must therefore use only the injected `search_fn`.
+- **Prompt fence.** Each passage is enclosed by `<<<BEGIN PASSAGE [n] TOKEN>>>` and `<<<END PASSAGE [n] TOKEN>>>`. TOKEN is 12 hex characters derived from the content and checked to occur in no passage, header field or question, so retrieved text cannot close or fake a boundary. Passage text is sent unchanged (quotes stay verbatim). Header fields are collapsed to one line.
+- **Display rule.** The model answer and every document-derived field (doc, section, date, quote, step) are shown as plain text, never as Markdown, so `![](http://...)` cannot trigger a request. Static strings may use Markdown. Cards by M3 must follow the same rule.
+- **Warm-up (`app.py`).** One shared state holder (`st.cache_resource`) remembers success, so the model is never reloaded on reruns. A failure is remembered for 30 s and retried on the next rerun or at once with the sidebar retry button. A spinner is shown while the model loads.
 
 ## 10. Stub `answer()` and UI fixtures
 

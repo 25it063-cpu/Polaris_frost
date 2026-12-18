@@ -21,6 +21,7 @@ from typing import Any, Callable, Optional, Sequence
 from core.config import (
     CHROMA_DIR,
     COLLECTION_NAME,
+    EMBED_KEEP_ALIVE,
     EMBED_MODEL,
     GENERATION_TIMEOUT_S,
     MIN_RETRIEVAL_SCORE,
@@ -164,8 +165,10 @@ def _ollama_embed(query: str) -> list[float]:
     """Embed ``query`` with the configured model through Ollama on the loopback host.
 
     Raises ``OllamaUnavailableError`` when the package or service is missing, the
-    host is unreachable, or the model is not installed. Not yet verified against a
-    real Ollama server (T0).
+    host is unreachable, or the model is not installed. The success path was exercised
+    against a real local Ollama server by the manual script ``core/scripts/smoke_e2e.py``
+    (1024-dimension vectors from ``qwen3-embedding:0.6b``). Unit tests use a fake client.
+    The model is unloaded after the call unless ``EMBED_KEEP_ALIVE`` says otherwise.
     """
     try:
         import ollama
@@ -175,7 +178,7 @@ def _ollama_embed(query: str) -> list[float]:
         ) from exc
     try:
         client = ollama.Client(host=OLLAMA_HOST, timeout=GENERATION_TIMEOUT_S)
-        response = client.embed(model=EMBED_MODEL, input=query)
+        response = client.embed(model=EMBED_MODEL, input=query, keep_alive=EMBED_KEEP_ALIVE)
         return response["embeddings"][0]
     except ollama.ResponseError as exc:
         if getattr(exc, "status_code", None) == 404:

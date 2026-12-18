@@ -34,7 +34,7 @@ def _is_loopback_name(hostname: str) -> bool:
 def _loopback_host(value: str) -> str:
     """Return the normalized URL if ``value`` is a well-formed loopback HTTP(S) URL.
 
-    A value without a scheme (``localhost:11434``) is prefixed with ``http://``;
+    A value without a scheme (``localhost:11434``) gets the plain http scheme;
     explicit http/https URLs are returned unchanged. Anything else raises ValueError. Credentials,
     paths, queries, fragments, bad ports and non-loopback hosts are rejected.
     """
@@ -43,7 +43,7 @@ def _loopback_host(value: str) -> str:
     if any(ch.isspace() for ch in value):
         raise ValueError(f"Ollama host must not contain whitespace, got {value!r}")
     try:
-        normalized = value if "://" in value else f"http://{value}"
+        normalized = value if "://" in value else f"http://{value}"  # offline-ok: loopback only
         parsed = urlparse(normalized)
         port = parsed.port  # raises ValueError for non-numeric or out-of-range ports
         hostname = parsed.hostname
@@ -93,7 +93,26 @@ EMBED_MODEL: str = _model_tag("POLAR_EMBED_MODEL", "qwen3-embedding:0.6b")
 
 LLM_TEMPERATURE: float = 0.0
 LLM_SEED: int = 0
-GENERATION_TIMEOUT_S: float = _positive_finite_seconds("POLAR_GENERATION_TIMEOUT_S", "60")
+GENERATION_TIMEOUT_S: float = _positive_finite_seconds("POLAR_GENERATION_TIMEOUT_S", "120")
+# Unload the embedding model right after each query so it never shares RAM with the LLM
+# (T0: only about 4 GB free). Costs a few seconds per question. Set e.g. "10m" to keep it loaded.
+def _keep_alive(name: str, default: str) -> float | str:
+    """Return env var ``name`` as seconds (number) or a duration string such as ``10m``."""
+    raw = os.environ.get(name, default).strip()
+    if not raw:
+        raise ValueError(f"{name} must not be empty")
+    try:
+        return float(raw)
+    except ValueError:
+        return raw
+
+
+EMBED_KEEP_ALIVE: float | str = _keep_alive("POLAR_EMBED_KEEP_ALIVE", "0")
+LLM_NUM_CTX = 4096  # context window requested from Ollama
+LLM_MAX_NEW_TOKENS = 600  # cap on generated tokens; truncated JSON counts as invalid
+LLM_KEEP_ALIVE = "10m"  # keep the model loaded between questions
+LLM_MAX_QUOTES = 4  # most quotes the schema lets the model propose
+LLM_MAX_ATTEMPTS = 2  # first try plus one retry on invalid output
 
 # ---------------------------------------------------------------- index
 COLLECTION_NAME = "polar_chunks"
