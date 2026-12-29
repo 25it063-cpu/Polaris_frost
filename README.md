@@ -155,6 +155,12 @@ From the project root, execute:
 python -m streamlit run app.py
 ```
 
+or
+
+```bash
+python ingest/build_index.py
+```
+
 Open the local application in your browser:
 
 ```text
